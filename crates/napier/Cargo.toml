@@ -6,6 +6,3 @@ description = "Expression language over si_dynamic's values"
 license.workspace = true
 repository.workspace = true
 publish = false
-
-[dependencies]
-si_dynamic.workspace = true
