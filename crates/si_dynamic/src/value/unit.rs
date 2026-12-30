@@ -3,6 +3,7 @@
 use super::num::power_of_ten;
 use super::{Num, ValueErrorKind};
 use crate::dim::{Dim, Scale};
+use crate::registry::is_information;
 use crate::unit::{BaseUnit, KNOWN_UNITS, Prefix, Unit, UnitExpr};
 use dashu_int::ops::BitTest;
 use dashu_ratio::RBig;
@@ -25,7 +26,8 @@ pub(super) struct ExactUnit {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct UnitKind {
     pub(super) dim: Dim,
-    /// Registered units without dimension and with a coherent scale (bit, dB), with their exponents.
+    /// Registered units without dimension and with a coherent scale (Bd, dB), with their exponents. All units of
+    /// information count as `bit`.
     words: BTreeMap<String, i32>,
 }
 
@@ -119,14 +121,18 @@ pub(super) fn unit_of(dim: Dim) -> Option<BaseUnit> {
 fn collect_words(unit: &UnitExpr, exp: i32, words: &mut BTreeMap<String, i32>) -> Option<()> {
     match unit {
         UnitExpr::Unit(u) => {
-            if let BaseUnit::Named {
-                symbol,
-                dim: Dim::ONE,
-                scale: Scale::Coherent,
-                ..
-            } = &u.base
-            {
-                let sum = words.entry(symbol.clone()).or_default();
+            let word = match &u.base {
+                base if is_information(base) => Some("bit"),
+                BaseUnit::Named {
+                    symbol,
+                    dim: Dim::ONE,
+                    scale: Scale::Coherent,
+                    ..
+                } => Some(symbol.as_str()),
+                _ => None,
+            };
+            if let Some(word) = word {
+                let sum = words.entry(word.to_string()).or_default();
                 *sum = sum.checked_add(exp.checked_mul(i32::from(u.exp))?)?;
             }
         }

@@ -118,8 +118,9 @@ A quantity as a requirement or a datasheet gives it, in `crates/si_dynamic/src/v
 - ✅ **VAL-5 Conditions at a point**: `Condition`, `Point`, `Value::applies_at` (yes, no, or unknown with the names).
 - ✅ **VAL-6 Choices, datums, spreads**: `Choices` (`{0402, 0603}`), `Datum` (a value or choices), `Spread` (a named
   random variable, data only) (`data.rs`).
-- ✅ **VAL-7 Units of electronics**: `Registry::electronics`: bit, B, KiB, MiB, Bd, Sa, dB, dBm, each comparable only
-  with itself. `S` stays the siemens.
+- ✅ **VAL-7 Units of electronics**: `Registry::electronics`: bit, B, KiB, MiB, Bd, Sa, dB, dBm. The units of
+  information are one kind with exact factors (`is_information`), also in `kB/s`; a byte never compares with a plain
+  number. The others compare only with themselves. `S` stays the siemens.
 - 📋 **VAL-8 Bounded numbers**: a unit whose factor is no exact decimal of at most 15 digits (`rpm` as 2π/60) is
   refused in a `Value`; it needs symbolic factors or proven bounds in `Num`.
 

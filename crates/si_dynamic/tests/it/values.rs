@@ -117,9 +117,36 @@ fn units_and_limits() {
     assert!(value("12 V ±10 %").is_within(&supply).unwrap());
     assert!(!value("<= 12 V").is_within(&supply).unwrap());
     assert!(value("1 A").is_within(&supply).is_err());
-    // a bit rate is no frequency, and a word converts to nothing else
-    assert!(value("1 Mbit/s").is_within(&value("2 MHz")).is_err());
-    assert!(value("1 KiB").is_within(&value("2048 B")).is_err());
+}
+
+#[test]
+fn information_is_one_kind() {
+    let same = [
+        ("1 KiB", "1024 B"),
+        ("1 MiB", "1024 KiB"),
+        ("8 bit", "1 B"),
+        ("1 kB", "8 kbit"),
+        ("1 kB/s", "8 kbit/s"),
+        ("1 Mbit/s", "125 kB/s"),
+        ("1 KiB/ms", "1024 kB/s"),
+    ];
+    for (a, b) in same {
+        assert!(value(a).same_ranges(&value(b)), "{a} = {b}");
+    }
+    let bytes = value("4 KiB").min_in(value("1 B").unit()).unwrap();
+    assert_eq!(bytes, Some(num("4096")));
+    let apart = [
+        ("1 B", "8"),
+        ("1 B", "800 %"),
+        ("1 bit", "1"),
+        ("1 Mbit/s", "1 MHz"),
+        ("1 kB/s", "8 kBd"),
+        ("1 Sa", "1"),
+        ("1 dB", "1 dBm"),
+    ];
+    for (a, b) in apart {
+        assert!(value(a).is_within(&value(b)).is_err(), "{a} and {b}");
+    }
 }
 
 #[test]

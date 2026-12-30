@@ -57,7 +57,7 @@ ASCII works for every symbol: `+-`, `ohm`, `u`, `degC`, `-`. `100n` alone is an 
 henries; `Value::parse_as` takes the dimension from the caller. An error has the byte span of what is wrong.
 
 Besides SI, `Value::parse` knows the words of `Registry::electronics`: bit, B, KiB, MiB, Bd, Sa (samples), dB and dBm.
-Each compares only with itself: nothing converts 1 KiB to bytes. `Value` serializes as its canonical text.
+1 KiB equals 1024 B and 8 bit equal 1 B, also in `kB/s`. The others compare only with themselves. `Value` serializes as its canonical text.
 
 ## Serde stability
 

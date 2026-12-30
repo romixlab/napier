@@ -68,32 +68,29 @@ impl Registry {
 
     /// The words of electronics beyond SI: bit, B, KiB, MiB, Bd (baud), Sa (samples), dB and dBm.
     ///
-    /// Each stands for itself: in a [Value](crate::Value) it compares only with the same word, so nothing converts
-    /// B to bit or dBm to W. Prefixes work: `Mbit/s`, `kBd`. `S` stays the siemens.
+    /// In a [Value](crate::Value), bit, B, KiB and MiB convert to each other (1 B is 8 bit) and to nothing else. Bd, Sa,
+    /// dB and dBm compare only with themselves. Prefixes work: `Mbit/s`, `kB`, `kBd`. `S` stays the siemens.
     pub fn electronics() -> &'static Registry {
         static ELECTRONICS: LazyLock<Registry> = LazyLock::new(|| {
             let words = [
-                ("bit", "bit"),
-                ("byte", "B"),
-                ("kibibyte", "KiB"),
-                ("mebibyte", "MiB"),
-                ("baud", "Bd"),
-                ("sample", "Sa"),
-                ("decibel", "dB"),
-                ("decibel-milliwatt", "dBm"),
+                ("baud", "Bd", Scale::Coherent),
+                ("sample", "Sa", Scale::Coherent),
+                ("decibel", "dB", Scale::Coherent),
+                ("decibel-milliwatt", "dBm", Scale::Coherent),
             ];
-            let units = words.map(|(name, symbol)| {
+            let words = INFORMATION_UNITS.into_iter().chain(words);
+            let units = words.map(|(name, symbol, scale)| {
                 let unit = NamedUnit {
                     name: name.into(),
                     symbol: symbol.into(),
                     dim: Dim::ONE,
-                    scale: Scale::Coherent,
+                    scale,
                     aliases: Vec::new(),
                 };
                 (symbol.to_string(), Unit::base(unit.base()))
             });
             Registry {
-                words: HashMap::from(units),
+                words: units.collect(),
             }
         });
         &ELECTRONICS
@@ -145,6 +142,28 @@ impl Registry {
     pub fn parse_unit(&self, s: &str) -> Result<UnitExpr, Error> {
         crate::parse::unit_expr(s, self)
     }
+}
+
+/// The units of information: name, symbol, and scale to the bit.
+const INFORMATION_UNITS: [(&str, &str, Scale); 4] = [
+    ("bit", "bit", Scale::Coherent),
+    ("byte", "B", Scale::Factor(8.0)),
+    ("kibibyte", "KiB", Scale::Factor(8192.0)),
+    ("mebibyte", "MiB", Scale::Factor(8_388_608.0)),
+];
+
+/// Whether `base` is one of the units of information of [Registry::electronics], not another unit of that symbol.
+pub(crate) fn is_information(base: &BaseUnit) -> bool {
+    let BaseUnit::Named {
+        name,
+        symbol,
+        dim: Dim::ONE,
+        scale,
+    } = base
+    else {
+        return false;
+    };
+    INFORMATION_UNITS.contains(&(name.as_str(), symbol.as_str(), *scale))
 }
 
 /// The built-in words.
