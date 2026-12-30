@@ -8,10 +8,13 @@ repository.workspace = true
 readme = "README.md"
 
 [dependencies]
+dashu-int.workspace = true
+dashu-ratio.workspace = true
 pest.workspace = true
 pest_derive.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
 float-cmp.workspace = true
+proptest.workspace = true
 serde_json.workspace = true

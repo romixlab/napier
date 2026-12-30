@@ -3,6 +3,9 @@
 //! The unit model follows ww_si (wire_weaver): a [Unit] is a [Prefix], a [BaseUnit] and an exponent; [UnitExpr] is
 //! a product, quotient or power of units; every unit has a [Dim] (SI base-unit exponents) and a [Scale] to coherent
 //! SI (the gram is 10⁻³ kg, °C is affine). Units beyond the SI set are registered at run time in a [Registry].
+//!
+//! [Value] is a quantity as a requirement or a datasheet gives it: `9..36 V typ 24 V`, `1 A ±10 %`, with exact
+//! numbers, closed ranges and conditions.
 
 #[doc = include_str!("../README.md")]
 #[cfg(doctest)]
@@ -12,10 +15,18 @@ mod dim;
 mod parse;
 mod registry;
 mod unit;
+mod value;
 
+/// The big rational inside [Num::Exact].
+pub use dashu_ratio::RBig;
 pub use dim::{Dim, Scale};
 pub use registry::{NamedUnit, Registry};
 pub use unit::{BaseUnit, KNOWN_UNITS, Prefix, Unit, UnitExpr};
+pub use value::{
+    Applies, Choices, Condition, Datum, Decimal, Distribution, Interval, NUMBER_DIGITS_MAX,
+    NUMBER_EXPONENT_MAX, Num, POWER_MAX, Part, Point, Ranges, Spread, TEXT_BYTES_MAX,
+    UNIT_DEPTH_MAX, Value, ValueError, ValueErrorKind,
+};
 
 use parse::{Rule, SIParser, expected_rule, parse_prefix};
 use pest::Parser;

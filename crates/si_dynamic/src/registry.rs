@@ -7,6 +7,7 @@ use crate::unit::{BaseUnit, Prefix, Unit, UnitExpr};
 use crate::{Error, Quantity};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 /// A unit to register: `rpm`, revolutions per minute, `Dim::new(-1, ..)`, `Scale::Factor(2π / 60)`, aliases `RPM`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -63,6 +64,39 @@ impl Registry {
     /// Only the built-in SI symbols and `%`, `‰`, `ppm`.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The words of electronics beyond SI: bit, B, KiB, MiB, Bd (baud), Sa (samples), dB and dBm.
+    ///
+    /// Each stands for itself: in a [Value](crate::Value) it compares only with the same word, so nothing converts
+    /// B to bit or dBm to W. Prefixes work: `Mbit/s`, `kBd`. `S` stays the siemens.
+    pub fn electronics() -> &'static Registry {
+        static ELECTRONICS: LazyLock<Registry> = LazyLock::new(|| {
+            let words = [
+                ("bit", "bit"),
+                ("byte", "B"),
+                ("kibibyte", "KiB"),
+                ("mebibyte", "MiB"),
+                ("baud", "Bd"),
+                ("sample", "Sa"),
+                ("decibel", "dB"),
+                ("decibel-milliwatt", "dBm"),
+            ];
+            let units = words.map(|(name, symbol)| {
+                let unit = NamedUnit {
+                    name: name.into(),
+                    symbol: symbol.into(),
+                    dim: Dim::ONE,
+                    scale: Scale::Coherent,
+                    aliases: Vec::new(),
+                };
+                (symbol.to_string(), Unit::base(unit.base()))
+            });
+            Registry {
+                words: HashMap::from(units),
+            }
+        });
+        &ELECTRONICS
     }
 
     /// Registers a named unit under its symbol and aliases. Fails when one of them is an SI symbol or already
