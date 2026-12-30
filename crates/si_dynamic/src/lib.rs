@@ -23,8 +23,8 @@ pub use dim::{Dim, Scale};
 pub use registry::{NamedUnit, Registry};
 pub use unit::{BaseUnit, KNOWN_UNITS, Prefix, Unit, UnitExpr};
 pub use value::{
-    Applies, Choices, Condition, Datum, Decimal, Distribution, Interval, NUMBER_DIGITS_MAX,
-    NUMBER_EXPONENT_MAX, Num, POWER_MAX, Part, Point, Ranges, Spread, TEXT_BYTES_MAX,
+    Applies, Choices, Condition, Datum, Decimal, Distribution, EXPONENT_MAX, Interval,
+    NUMBER_DIGITS_MAX, NUMBER_EXPONENT_MAX, Num, Part, Point, Ranges, Spread, TEXT_BYTES_MAX,
     UNIT_DEPTH_MAX, Value, ValueError, ValueErrorKind,
 };
 

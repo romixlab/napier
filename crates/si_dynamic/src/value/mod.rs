@@ -11,7 +11,7 @@ mod unit;
 
 pub use data::{Applies, Choices, Datum, Distribution, Point, Spread};
 pub use error::{Part, ValueError, ValueErrorKind};
-pub use num::{Decimal, NUMBER_DIGITS_MAX, NUMBER_EXPONENT_MAX, Num, POWER_MAX};
+pub use num::{Decimal, EXPONENT_MAX, NUMBER_DIGITS_MAX, NUMBER_EXPONENT_MAX, Num};
 pub use parse::{TEXT_BYTES_MAX, UNIT_DEPTH_MAX};
 pub use ranges::{Interval, Ranges};
 
@@ -310,7 +310,7 @@ impl Value {
 
     fn in_unit(&self, si: Option<&Num>, unit: &UnitExpr) -> Result<Option<Num>, ValueError> {
         let (_, unit) = same_kind(&self.unit, unit)?;
-        Ok(si.map(|x| unit.from_si(x)))
+        Ok(si.map(|x| unit.in_this_unit(x)))
     }
 
     /// Whether the ranges lie in those of `limits`. The conditions and typical values of both are not looked at.
@@ -339,7 +339,7 @@ impl Written {
             return Ok(self);
         }
         let (left, unit) = same_kind(&self.unit, &right.unit)?;
-        let number = unit.from_si(&left.to_si(&self.number));
+        let number = unit.in_this_unit(&left.to_si(&self.number));
         if !number.fits_text() {
             let what = "a number's digits";
             return Err(ValueErrorKind::Limit { what });

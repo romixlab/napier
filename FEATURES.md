@@ -101,6 +101,28 @@ Last full review: 3 Oct 2026 (commit `b14b5aa`, 0.1.0). Built from the code and 
 - ✅ **EXPR-2 Dimension check**: `UnitExpr::dim()` reduces an expression to a `Dim` (`V/A` is Ω), `convert_f64`
   converts between units of one dimension (`V/mA` to `kΩ`).
 
+## Values (`VAL`)
+
+A quantity as a requirement or a datasheet gives it, in `crates/si_dynamic/src/value/`.
+
+- ✅ **VAL-1 Exact numbers and ranges**: `Num` (rationals on dashu-ratio), `Interval` and `Ranges` (sorted unions of
+  closed intervals) with `+ - *`, `checked_div`, `powi`, `intersection`, `union`, `hull`, `round_outward`; operands
+  are independent (`num.rs`, `ranges.rs`, property tests in `tests/it/properties.rs`).
+- ✅ **VAL-2 Notation**: `Value::parse`, `parse_as`, `parse_with`: quantities (`4k7`, `3V3`), ranges, tolerances,
+  single limits, unions, `typ`, `at` and `when` conditions; strict, every error with its byte span (`parse.rs`,
+  `tests/it/notation.rs`). A row with only a typical value is `typ 23 mΩ`, unbounded on both sides.
+- ✅ **VAL-3 Canonical text and serde**: `Display` writes one form that parses to an equal value; `Value` and `Datum`
+  serialize as that text (`text.rs`).
+- ✅ **VAL-4 Min, typ, max and limits**: `from_min_typ_max` (its error names the wrong one, `ValueError::part`),
+  `min_in`, `typ_in`, `max_in`, `is_within`, `same_ranges` (`mod.rs`, `tests/it/values.rs`).
+- ✅ **VAL-5 Conditions at a point**: `Condition`, `Point`, `Value::applies_at` (yes, no, or unknown with the names).
+- ✅ **VAL-6 Choices, datums, spreads**: `Choices` (`{0402, 0603}`), `Datum` (a value or choices), `Spread` (a named
+  random variable, data only) (`data.rs`).
+- ✅ **VAL-7 Units of electronics**: `Registry::electronics`: bit, B, KiB, MiB, Bd, Sa, dB, dBm, each comparable only
+  with itself. `S` stays the siemens.
+- 📋 **VAL-8 Bounded numbers**: a unit whose factor is no exact decimal of at most 15 digits (`rpm` as 2π/60) is
+  refused in a `Value`; it needs symbolic factors or proven bounds in `Num`.
+
 ## Project (`PRJ`)
 
 - ✅ **PRJ-1 Published on crates.io** (0.1.0).

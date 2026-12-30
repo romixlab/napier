@@ -9,6 +9,7 @@ use dashu_ratio::RBig;
 use std::collections::BTreeMap;
 
 /// The largest numerator or denominator of a unit's factor, in bits: about 600 decimal digits.
+// spirit-level: allow(C0033) no dependency on a units crate; the doc names the unit
 const FACTOR_BITS_MAX: usize = 2048;
 /// An `f64` holds any decimal of this many digits, so a registered factor of more is not taken as exact.
 const SCALE_DIGITS_MAX: usize = 15;
@@ -74,7 +75,7 @@ impl ExactUnit {
     }
 
     /// A value in coherent SI, in this unit.
-    pub(super) fn from_si(&self, x: &Num) -> Num {
+    pub(super) fn in_this_unit(&self, x: &Num) -> Num {
         (x - &self.offset)
             .checked_div(&self.factor)
             .expect("a unit's factor is above zero, `expr_factor` checks it")
@@ -167,6 +168,7 @@ fn unit_factor(unit: &Unit) -> Option<RBig> {
     )
 }
 
+// spirit-level: allow(C0033) no dependency on a units crate; the name is the unit
 fn bits(x: &RBig) -> usize {
     x.numerator().bit_len().max(x.denominator().bit_len())
 }

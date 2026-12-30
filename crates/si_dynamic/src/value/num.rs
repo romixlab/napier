@@ -12,7 +12,7 @@ pub const NUMBER_DIGITS_MAX: usize = 64;
 /// The largest power of ten, up or down, a number in a text may reach.
 pub const NUMBER_EXPONENT_MAX: i64 = 64;
 /// The largest exponent, up or down, of a whole power.
-pub const POWER_MAX: u32 = 1024;
+pub const EXPONENT_MAX: u32 = 1024;
 
 /// Decimal text without an exponent is written for a decimal point from here ...
 const PLAIN_POINT_MIN: i64 = -8;
@@ -78,10 +78,10 @@ impl Num {
 
     /// A whole power; 0 to the power of 0 is 1.
     ///
-    /// Fails for zero to a negative power and for an exponent beyond [POWER_MAX].
+    /// Fails for zero to a negative power and for an exponent beyond [EXPONENT_MAX].
     pub fn powi(&self, exponent: i32) -> Result<Num, ValueError> {
         let n = exponent.unsigned_abs();
-        if n > POWER_MAX {
+        if n > EXPONENT_MAX {
             return Err(ValueErrorKind::Limit {
                 what: "an exponent",
             }

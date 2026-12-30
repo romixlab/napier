@@ -8,6 +8,13 @@ follow [Semantic Versioning](https://semver.org/). Feature IDs refer to [FEATURE
 ### Added
 
 - `napier`: an empty library crate for the expression language over si_dynamic's values (PRJ-4).
+- `Num`, `Interval`, `Ranges`: exact rational numbers and unions of closed ranges with arithmetic (VAL-1).
+- `Value`: quantities, ranges, tolerances, limits, unions, typical values and conditions parsed from text (VAL-2).
+- `Value` and `Datum` have one canonical text and serialize as it (VAL-3).
+- `Value::from_min_typ_max`, `is_within`, `min_in`, `typ_in`, `max_in` (VAL-4).
+- `Value::applies_at` checks a value's conditions at a `Point` (VAL-5).
+- `Choices`, `Datum` and `Spread` for parameters that are not a plain value (VAL-6).
+- `Registry::electronics`: bit, B, KiB, MiB, Bd, Sa, dB, dBm (VAL-7).
 
 ### Changed
 

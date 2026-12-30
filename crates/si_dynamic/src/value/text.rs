@@ -1,6 +1,6 @@
 //! The canonical text of values, and serde as that text.
 
-use super::{Choices, Condition, Datum, Num, Term, Value, Written};
+use super::{Choices, Condition, Datum, Num, Term, Value, ValueError, Written};
 use crate::dim::write_superscript;
 use crate::unit::{BaseUnit, Prefix, Unit, UnitExpr};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -40,7 +40,15 @@ fn write_unit(unit: &Unit, f: &mut Formatter<'_>) -> fmt::Result {
         ..unit.clone()
     };
     write!(f, "{base}")?;
-    if unit.exp != 1 {
+    let is_power_of_ten = unit.base == BaseUnit::Ratio
+        && !matches!(
+            unit.prefix,
+            Prefix::Unit | Prefix::Centi | Prefix::Milli | Prefix::Micro
+        );
+    if is_power_of_ten && unit.exp != 1 {
+        // `×10⁻⁹` ends in a superscript already
+        write!(f, "^{}", unit.exp)?;
+    } else if unit.exp != 1 {
         write_superscript(f, unit.exp)?;
     }
     Ok(())
@@ -176,8 +184,7 @@ impl Serialize for Value {
 /// From text, with the units of [Value::parse].
 impl<'de> Deserialize<'de> for Value {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let text = String::deserialize(deserializer)?;
-        Value::parse(&text).map_err(serde::de::Error::custom)
+        from_text(deserializer, Value::parse)
     }
 }
 
@@ -191,7 +198,14 @@ impl Serialize for Datum {
 /// From text, with the units of [Value::parse].
 impl<'de> Deserialize<'de> for Datum {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let text = String::deserialize(deserializer)?;
-        Datum::parse(&text).map_err(serde::de::Error::custom)
+        from_text(deserializer, Datum::parse)
     }
+}
+
+fn from_text<'de, D: Deserializer<'de>, T>(
+    deserializer: D,
+    parse: impl Fn(&str) -> Result<T, ValueError>,
+) -> Result<T, D::Error> {
+    let text = String::deserialize(deserializer)?;
+    parse(&text).map_err(serde::de::Error::custom)
 }

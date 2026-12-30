@@ -83,6 +83,10 @@ pub(super) fn is_choice_char(c: char) -> bool {
 
 /// What a parameter of any kind holds: a value with a unit, or a set of choices.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "nearly every datum is a value, so a box would cost more than it saves"
+)]
 pub enum Datum {
     /// A number, a range, a tolerance, with a unit.
     Value(Value),

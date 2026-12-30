@@ -1,6 +1,6 @@
 //! Closed intervals and their unions, with exact arithmetic.
 
-use super::num::POWER_MAX;
+use super::num::EXPONENT_MAX;
 use super::{Num, ValueError, ValueErrorKind};
 use std::cmp::Ordering;
 use std::ops::{Add, Mul, Neg, Sub};
@@ -307,9 +307,9 @@ impl Ranges {
 
     /// A whole power of one quantity: `-2..3` squared is `0..9`. The power of 0 is 1.
     ///
-    /// Fails for exactly zero to a negative power and for an exponent beyond [POWER_MAX].
+    /// Fails for exactly zero to a negative power and for an exponent beyond [EXPONENT_MAX].
     pub fn powi(&self, exponent: i32) -> Result<Ranges, ValueError> {
-        if exponent.unsigned_abs() > POWER_MAX {
+        if exponent.unsigned_abs() > EXPONENT_MAX {
             return Err(ValueErrorKind::Limit {
                 what: "an exponent",
             }
