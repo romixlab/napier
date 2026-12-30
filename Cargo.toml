@@ -10,8 +10,9 @@ repository = "https://github.com/romixlab/napier"
 [workspace.dependencies]
 dashu-int = { version = "0.6", default-features = false, features = ["std"] }
 dashu-ratio = { version = "0.6", default-features = false, features = ["std"] }
-pest = "2.8"
-pest_derive = "2.8"
+# Below 2.9.3: from there on `std` pulls in stacker and psm, which build C with cc, and pest_meta always turns `std` on.
+pest = ">=2.8, <2.9.3"
+pest_derive = ">=2.8, <2.9.3"
 serde = { version = "1", features = ["derive"] }
 float-cmp = "0.10"
 serde_json = "1.0.154"

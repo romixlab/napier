@@ -19,6 +19,7 @@ follow [Semantic Versioning](https://semver.org/). Feature IDs refer to [FEATURE
 
 ### Changed
 
+- pest stays below 2.9.3, whose `std` feature needs a C compiler to build.
 - docs: internal references removed.
 - The repo is now a Cargo workspace; si_dynamic moved to `crates/si_dynamic` unchanged (same name, version and
   features), its `repository` field now points at this repo (romixlab/napier, PRJ-4). A git dependency on
