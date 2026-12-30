@@ -114,7 +114,7 @@ A quantity as a requirement or a datasheet gives it, in `crates/si_dynamic/src/v
 - ✅ **VAL-3 Canonical text and serde**: `Display` writes one form that parses to an equal value; `Value` and `Datum`
   serialize as that text (`text.rs`).
 - ✅ **VAL-4 Min, typ, max and limits**: `from_min_typ_max` (its error names the wrong one, `ValueError::part`),
-  `min_in`, `typ_in`, `max_in`, `is_within`, `same_ranges` (`mod.rs`, `tests/it/values.rs`).
+  `min_in`, `typ_in`, `max_in`, `unit_text`, `is_within`, `same_ranges` (`mod.rs`, `tests/it/values.rs`).
 - ✅ **VAL-5 Conditions at a point**: `Condition`, `Point`, `Value::applies_at` (yes, no, or unknown with the names).
 - ✅ **VAL-6 Choices, datums, spreads**: `Choices` (`{0402, 0603}`), `Datum` (a value or choices), `Spread` (a named
   random variable, data only) (`data.rs`).

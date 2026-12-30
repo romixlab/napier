@@ -120,6 +120,23 @@ fn units_and_limits() {
 }
 
 #[test]
+fn unit_text_is_the_canonical_one() {
+    let units = [
+        ("2 m^2", "m²"),
+        ("1..2 kg*m/s^2", "kg·m/s²"),
+        ("typ 3 W/(m*K)", "W/(m·K)"),
+        ("4k7", "kΩ"),
+        ("5 %", "%"),
+        ("5", ""),
+    ];
+    for (text, unit) in units {
+        let value = value(text);
+        assert_eq!(value.unit_text(), unit);
+        assert!(value.to_string().ends_with(unit), "{value}");
+    }
+}
+
+#[test]
 fn information_is_one_kind() {
     let same = [
         ("1 KiB", "1024 B"),

@@ -288,6 +288,11 @@ impl Value {
         &self.unit
     }
 
+    /// The unit as the canonical text has it: `kΩ`, `m/s²`; empty for a plain number.
+    pub fn unit_text(&self) -> String {
+        text::UnitText(&self.unit).to_string()
+    }
+
     /// Where the value holds: every `at` in written order, then every `when`.
     pub fn conditions(&self) -> &[Condition] {
         &self.conditions
