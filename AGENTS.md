@@ -53,12 +53,16 @@ license, repository) and `[workspace.dependencies]`.
     `Unit` (prefix, base, exponent), `UnitExpr` (products, quotients, powers).
   - `src/registry.rs` — `Registry` and `NamedUnit`: units and spellings known at run time.
   - `src/parse.rs` — from the pest tree to `Quantity` and `UnitExpr`, word resolution and prefix splitting.
+  - `src/value/` — `Value` (VAL). `mod.rs` is the type, `parse.rs` its strict hand-written parser with byte spans, and
+    `text.rs` the canonical text and serde. `num.rs` and `ranges.rs` do the exact arithmetic. `unit.rs` knows exact
+    factors and which units compare. `data.rs` has choices, spreads and points (tests in `tests/it/`).
   - `src/lib.rs` — `Quantity`, `OhmF32::parse`, `Error`, tests at the bottom.
 - `crates/napier` — the expression language over si_dynamic's values, named after John Napier. Empty for now
   (`publish = false`); depends on `si_dynamic` by path.
 
 The si_dynamic model follows ww_si (`~/git/wire_weaver/ww_stdlib/ww_si`): same `Dim` order and `Scale` semantics.
-Nothing about a non-SI unit is built in beyond `%`, `‰`, `ppm`; callers register theirs in a `Registry`.
+`Registry::new()` knows nothing beyond SI, `%`, `‰`, `ppm`; callers register theirs. `Registry::electronics()` adds
+bit, B, Bd, dB and others, and `Value::parse` uses it.
 
 rvariant (`../rvariant/src/si.rs`) is the main consumer of si_dynamic. After an API or behaviour change, build and
 test rvariant against this checkout (it takes si_dynamic by path) and say what it needs to follow.
